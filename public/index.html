@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA 智能保育专家</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css?v=2.2">
+    <link rel="stylesheet" href="css/logout.css">
+</head>
+<body>
+    <!-- AI引擎选择器 -->
+    <div class="ai-agent-selector" id="aiAgentSelector">
+        <div class="agent-capsule" id="agentCapsule">
+            <i class="fas fa-robot"></i>
+            <span class="agent-name" id="currentAgentName">加载中...</span>
+            <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+        <div class="agent-dropdown-menu" id="agentDropdownMenu">
+            <div class="dropdown-header">选择AI引擎</div>
+            <ul class="agent-list" id="agentList">
+                <!-- AI引擎列表将在这里动态加载 -->
+            </ul>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- 左侧边栏 -->
+        <div class="left-sidebar" id="leftSidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="flower-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>SPA</h1>
+                    </div>
+                </div>
+                <div class="app-title">
+                    <h1>智能植物保育管家</h1>
+                    <p>Smart Plant Attendant</p>
+                </div>
+                <div class="admin-tools" id="adminTools" style="display: none;">
+                    <img class="config-icon" id="configIcon" src="img/config.svg" title="AI配置（仅root）" alt="配置">
+                    <img class="assess-icon" id="assessIcon" src="img/assess.svg" title="审核（root/admin）" alt="审核" onclick="window.location.href='/assess'">
+                    <img class="reload-prompt-icon" id="reloadPromptIcon" src="img/Brain.svg" title="刷新系统提示词缓存（仅root）" alt="刷新提示词">
+                </div>
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>开启新对话</span>
+                </button>
+                <button class="sidebar-toggle" id="leftSidebarToggle">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="recent-conversations">
+                    <h3>常见问题</h3>
+                    <ul id="selected_conversations" class="conversation-list">
+                        <li class="conversation-item">
+                            <span>2023年引种的植物请按科进行个体数量统计</span>
+                        </li>
+                        <li class="conversation-item">
+                            <span>请统计2023年植物死亡情况</span>
+                        </li>
+                        <li class="conversation-item">
+                            <span>统计引种人-引种类群数量的统计排行榜</span>
+                        </li>
+                        <li class="conversation-item">
+                            <span>按照专类园统计植物个体数量</span>
+                        </li>
+                    </ul>
+                    
+                    
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <span class="user-name">未登录</span>
+                    <button class="auth-btn login-btn" id="loginBtn" title="登录">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </button>
+                    <button class="auth-btn logout-btn" id="logoutBtn" title="注销" style="display: none;">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间内容区域 -->
+        <div class="main-content" id="mainContent">
+            
+            <div class="content-body" id="contentBody">
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-messages" id="chatMessages" style="display: none;">
+                        <!-- 消息内容将在这里动态添加 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section" id="inputSection">
+                <div class="input-container">
+                    <div class="input-row">
+                        <button class="upload-btn" id="uploadBtn" title="上传文件（暂未开放）" disabled>
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <div class="input-field-container">
+                            <textarea 
+                                id="messageInput" 
+                                placeholder="询问任何问题" 
+                                class="message-input"
+                                rows="1"
+                            ></textarea>
+                        </div>
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧边栏 -->
+        <div class="right-sidebar" id="rightSidebar">
+            <div class="right-sidebar-toggle" id="rightSidebarToggle">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            <div class="right-sidebar-content">
+                <div class="right-sidebar-header">
+                    <h2>会话历史</h2>
+                </div>
+                <div class="right-sidebar-body">
+                    <div class="history-list" id="historyList">
+                        <!-- 历史会话列表 -->
+                    </div>
+                </div>
+                <div class="right-sidebar-footer">
+                    <div class="user-login">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <span class="user-name">用户</span>
+                            <span class="user-status">在线</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG图标库 -->
+    <script src="js/svg-icons.js?v=2.0"></script>
+    <!-- Markdown渲染库 -->
+    <script src="js/lib/marked/marked.min.js"></script>
+    <!-- ECharts库 -->
+    <script src="js/lib/echarts/echarts.min.js"></script>
+    <script src="js/app.js?v=2.0"></script>
+    <script src="js/user-auth.js"></script>
+    <script src="js/test-load.js"></script>
+</body>
+</html> 

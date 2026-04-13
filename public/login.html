@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - SPA 智能保育专家</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <div class="flower-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>SPA</h1>
+                    </div>
+                </div>
+                <h2>智能植物保育管家</h2>
+                <p>Smart Plant Attendant</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="tab-btn active" data-tab="password">
+                    <i class="fas fa-lock"></i>
+                    密码登录
+                </button>
+                <button class="tab-btn" data-tab="sms">
+                    <i class="fas fa-mobile-alt"></i>
+                    短信登录
+                </button>
+            </div>
+
+            <!-- 密码登录表单 -->
+            <div class="login-form active" id="passwordForm">
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i>
+                        用户名
+                    </label>
+                    <input type="text" id="username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i>
+                        密码
+                    </label>
+                    <input type="password" id="password" placeholder="请输入密码" required>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" id="rememberMe">
+                        <span class="checkmark"></span>
+                        记住我
+                    </label>
+                    <a href="#" class="forgot-password">忘记密码？</a>
+                </div>
+                <button class="login-btn" id="passwordLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    登录
+                </button>
+                <div class="register-link">
+                    还没有账号？<a href="#" id="showRegister">立即注册</a>
+                </div>
+            </div>
+
+            <!-- 短信登录表单 -->
+            <div class="login-form" id="smsForm">
+                <div class="form-group">
+                    <label for="phone">
+                        <i class="fas fa-mobile-alt"></i>
+                        手机号
+                    </label>
+                    <input type="tel" id="phone" placeholder="请输入手机号" required>
+                </div>
+                <div class="form-group">
+                    <label for="smsCode">
+                        <i class="fas fa-key"></i>
+                        验证码
+                    </label>
+                    <div class="sms-input-group">
+                        <input type="text" id="smsCode" placeholder="请输入验证码" required>
+                        <button class="send-sms-btn" id="sendSmsBtn">
+                            <span class="btn-text">发送验证码</span>
+                            <span class="countdown" style="display: none;">60s</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="login-btn" id="smsLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    登录
+                </button>
+            </div>
+
+            <!-- 注册表单 -->
+            <div class="login-form" id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label for="regUsername">
+                        <i class="fas fa-user"></i>
+                        用户ID
+                    </label>
+                    <input type="text" id="regUsername" placeholder="请输入用户ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="regRealName">
+                        <i class="fas fa-id-card"></i>
+                        真实姓名
+                    </label>
+                    <input type="text" id="regRealName" placeholder="请输入真实姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">
+                        <i class="fas fa-lock"></i>
+                        密码
+                    </label>
+                    <input type="password" id="regPassword" placeholder="请输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">
+                        <i class="fas fa-lock"></i>
+                        确认密码
+                    </label>
+                    <input type="password" id="regConfirmPassword" placeholder="请再次输入密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">
+                        <i class="fas fa-mobile-alt"></i>
+                        手机号
+                    </label>
+                    <input type="tel" id="regPhone" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">
+                        <i class="fas fa-envelope"></i>
+                        邮箱
+                    </label>
+                    <input type="email" id="regEmail" placeholder="请输入邮箱">
+                </div>
+                <button class="login-btn" id="registerBtn">
+                    <i class="fas fa-user-plus"></i>
+                    注册
+                </button>
+                <div class="register-link">
+                    已有账号？<a href="#" id="showLogin">立即登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG图标库 -->
+    <script src="js/svg-icons.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html> 

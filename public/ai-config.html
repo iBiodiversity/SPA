@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI配置管理 - SPA 智能保育专家</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/logout.css">
+    <style>
+        /* 覆盖全局样式，允许页面滚动 */
+        html, body {
+            height: auto !important;
+            overflow: auto !important;
+            min-height: 100vh;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0fc8bb 0%, #033122 100%);
+        }
+
+        .config-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: calc(100vh - 40px);
+        }
+        
+        .config-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .config-header h1 {
+            color: #2c5530;
+            margin-bottom: 10px;
+        }
+        
+        .config-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #da190b;
+        }
+        
+        .agents-list {
+            margin-top: 20px;
+        }
+
+        /* 左右分屏布局 */
+        .config-main {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .model-list-panel {
+            flex: 2;
+            border-right: 2px solid #f0f0f0;
+            padding-right: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .model-edit-panel {
+            flex: 3;
+            padding-left: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+        }
+        
+        .agent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        
+        .agent-info {
+            flex: 1;
+        }
+        
+        .agent-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .agent-type {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .agent-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .status-inactive {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .agent-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+    </style>
+</head>
+<body>
+    <div class="config-container">
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> 返回主页
+        </a>
+        
+        <div class="config-header">
+            <h1><i class="fas fa-cog"></i> AI配置管理</h1>
+            <p>配置和管理AI引擎的API密钥</p>
+        </div>
+        
+        <div id="alertContainer"></div>
+
+        <!-- 左右分屏布局 -->
+        <div class="config-main">
+            <!-- 左侧：模型列表 -->
+            <div class="model-list-panel">
+                <h3>现有AI引擎</h3>
+                <div id="agentsList">
+                    <!-- AI引擎列表将在这里动态加载 -->
+                </div>
+            </div>
+
+            <!-- 右侧：模型编辑区 -->
+            <div class="model-edit-panel">
+                <h3 id="formTitle">添加新引擎</h3>
+                <form class="config-form" id="aiConfigForm">
+                    <!-- 隐藏字段：标识是添加还是编辑模式 -->
+                    <input type="hidden" id="isEditMode" name="isEditMode" value="false">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="agentId">引擎ID</label>
+                            <input type="text" id="agentId" name="agentId" placeholder="请输入唯一标识符，例如: deepseek_main" required>
+                            <small style="color: #7f8c8d; font-size: 0.85em;">必填，用于唯一标识引擎</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="agentName">AI引擎名称(自定义)</label>
+                            <input type="text" id="agentName" name="agentName" required placeholder="例如: DeepSeek主引擎">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="agentType">推理框架</label>
+                            <select id="agentType" name="agentType" required>
+                                <option value="">请选择推理框架</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="glm">GLM智谱</option>
+                                <option value="openai">OpenAI兼容</option>
+                                <option value="ollama">Ollama</option>
+                                <option value="lmstudio">LM Studio</option>
+                                <option value="claude">Claude</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="priority">优先级</label>
+                            <input type="number" id="priority" name="priority" value="100" min="1" max="999" required placeholder="数字越小优先级越高">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apiKey">API密钥</label>
+                        <input type="password" id="apiKey" name="apiKey" placeholder="请输入API密钥（可选）">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model">模型版本</label>
+                        <input type="text" id="model" name="model" placeholder="例如: deepseek-chat, gpt-4, llama3">
+                        <small style="color: #7f8c8d; font-size: 0.85em;">留空使用默认模型</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="baseUrl">基础URL (可选)</label>
+                        <input type="url" id="baseUrl" name="baseUrl" placeholder="例如: https://api.deepseek.com/v1/chat/completions">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存配置
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-undo"></i> 重置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG图标库 -->
+    <script src="js/svg-icons.js?v=2"></script>
+    <script>
+        // 页面加载时检查用户权限
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('[INIT] AI配置页面已加载 - ' + new Date().toISOString());
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+
+                // 检查用户是否登录且为 root 角色
+                if (!data.success || !data.authenticated || !data.user || data.user.role !== 'root') {
+                    alert('权限不足：AI配置页面仅限管理员访问');
+                    window.location.href = '/';
+                    return;
+                }
+
+                // 通过权限检查，加载AI引擎列表
+                loadAgents();
+            } catch (error) {
+                console.error('权限检查失败:', error);
+                alert('权限检查失败，请重新登录');
+                window.location.href = '/login.html';
+            }
+        });
+
+        // 显示提示信息
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        // 重置表单
+        function resetForm() {
+            document.getElementById('aiConfigForm').reset();
+            document.getElementById('formTitle').textContent = '添加新引擎';
+            document.getElementById('isEditMode').value = 'false';  // 重置为添加模式
+        }
+
+        // 编辑AI引擎
+        async function editAgent(agentId) {
+            try {
+                const response = await fetch(`/api/ai/agents/${agentId}`);
+
+                // 检查权限错误
+                if (response.status === 403) {
+                    const data = await response.json();
+                    alert(data.message || '权限不足');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success && data.agent) {
+                    // 更新表单标题
+                    document.getElementById('formTitle').textContent = '编辑引擎';
+                    document.getElementById('isEditMode').value = 'true';  // 设置为编辑模式
+
+                    // 填充表单
+                    document.getElementById('agentId').value = data.agent.id;
+                    document.getElementById('agentName').value = data.agent.agent_name;
+                    document.getElementById('agentType').value = data.agent.agent_type;
+                    document.getElementById('apiKey').value = data.agent.api_key;
+                    document.getElementById('model').value = data.agent.model || '';
+                    document.getElementById('baseUrl').value = data.agent.base_url || '';
+                    document.getElementById('priority').value = data.agent.priority;
+                } else {
+                    showAlert(data.message || '获取AI引擎配置失败', 'error');
+                }
+            } catch (error) {
+                console.error('获取AI引擎配置失败:', error);
+                showAlert('获取AI引擎配置失败', 'error');
+            }
+        }
+        
+        // 加载AI引擎列表
+        async function loadAgents() {
+            try {
+                const response = await fetch('/api/ai/agents');
+                const data = await response.json();
+
+                // 检查权限错误
+                if (response.status === 403) {
+                    alert(data.message || '权限不足');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const agentsList = document.getElementById('agentsList');
+                agentsList.innerHTML = '';
+
+                if (data.success && data.agents && data.agents.length > 0) {
+                    data.agents.forEach(agent => {
+                        const agentItem = document.createElement('div');
+                        agentItem.className = 'agent-item';
+
+                        // agent[0] = id, agent[1] = agent_name, agent[2] = agent_type, agent[3] = base_url, agent[4] = model, agent[5] = is_active, agent[6] = priority
+                        const idDisplay = `<span style="color: #95a5a6; font-size: 0.8em;">ID: ${agent[0]}</span>`;
+                        const modelDisplay = agent[4] ? `<span style="color: #7f8c8d; font-size: 0.9em;">模型: ${agent[4]}</span>` : '';
+                        const priorityDisplay = `<span style="color: #e74c3c; font-size: 0.85em; font-weight: 600;">优先级: ${agent[6]}</span>`;
+
+                        agentItem.innerHTML = `
+                            <div class="agent-info">
+                                <div class="agent-name">${agent[1]}</div>
+                                <div style="margin-bottom: 4px;">${idDisplay}</div>
+                                <div class="agent-type">${agent[2]}</div>
+                                <div style="margin-top: 4px;">${modelDisplay} ${priorityDisplay}</div>
+                            </div>
+                            <div class="agent-status ${agent[5] ? 'status-active' : 'status-inactive'}">
+                                ${agent[5] ? '激活' : '未激活'}
+                            </div>
+                            <div class="agent-actions">
+                                <button class="btn btn-small btn-primary" onclick="editAgent('${agent[0]}')">
+                                    编辑
+                                </button>
+                                <button class="btn btn-small btn-secondary" onclick="toggleAgent('${agent[1]}', ${!agent[5]})">
+                                    ${agent[5] ? '停用' : '激活'}
+                                </button>
+                                <button class="btn btn-small btn-danger" onclick="deleteAgent('${agent[1]}')">
+                                    删除
+                                </button>
+                            </div>
+                        `;
+                        agentsList.appendChild(agentItem);
+                    });
+                } else {
+                    agentsList.innerHTML = '<p>暂无AI引擎配置</p>';
+                }
+            } catch (error) {
+                console.error('加载AI引擎失败:', error);
+                showAlert('加载AI引擎失败', 'error');
+            }
+        }
+
+        // 切换AI引擎状态
+        async function toggleAgent(agentName, isActive) {
+            try {
+                const response = await fetch('/api/ai/agents/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        agent_name: agentName,
+                        is_active: isActive
+                    })
+                });
+
+                // 检查权限错误
+                if (response.status === 403) {
+                    const data = await response.json();
+                    alert(data.message || '权限不足');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert(`AI引擎 ${agentName} ${isActive ? '已激活' : '已停用'}`);
+                    loadAgents();
+                } else {
+                    showAlert(data.message || '操作失败', 'error');
+                }
+            } catch (error) {
+                console.error('切换AI引擎状态失败:', error);
+                showAlert('操作失败', 'error');
+            }
+        }
+
+        // 删除AI引擎
+        async function deleteAgent(agentName) {
+            if (!confirm(`确定要删除 AI引擎 ${agentName} 吗？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/ai/agents/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        agent_name: agentName
+                    })
+                });
+
+                // 检查权限错误
+                if (response.status === 403) {
+                    const data = await response.json();
+                    alert(data.message || '权限不足');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert(`AI引擎 ${agentName} 已删除`);
+                    loadAgents();
+                } else {
+                    showAlert(data.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除AI引擎失败:', error);
+                showAlert('删除失败', 'error');
+            }
+        }
+        
+        // 表单提交处理
+        document.getElementById('aiConfigForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const agentId = formData.get('agentId');
+            const isEditMode = formData.get('isEditMode') === 'true';
+
+            const data = {
+                id: agentId,
+                agent_name: formData.get('agentName'),
+                agent_type: formData.get('agentType'),
+                api_key: formData.get('apiKey'),
+                model: formData.get('model') || '',
+                base_url: formData.get('baseUrl') || '',
+                priority: parseInt(formData.get('priority')) || 100
+            };
+
+            // 使用 isEditMode 标志来判断是添加还是更新
+            const url = isEditMode ? '/api/ai/agents/update' : '/api/ai/agents/add';
+            const successMessage = isEditMode ? 'AI引擎配置已更新' : 'AI引擎配置已保存';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                // 检查权限错误
+                if (response.status === 403) {
+                    const result = await response.json();
+                    alert(result.message || '权限不足');
+                    window.location.href = '/';
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(successMessage);
+                    resetForm();
+                    loadAgents();
+                } else {
+                    showAlert(result.message || '操作失败', 'error');
+                }
+            } catch (error) {
+                console.error('保存配置失败:', error);
+                showAlert('操作失败', 'error');
+            }
+        });
+    </script>
+</body>
+</html> 

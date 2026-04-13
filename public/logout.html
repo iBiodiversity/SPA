@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全注销 - SPA智能保育专家系统</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .logout-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .logout-card {
+            background: rgba(255, 255, 255, 0.1);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .logout-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        .logout-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+        
+        .logout-message {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+        
+        .logout-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.6s both;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .success-message {
+            display: none;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        .error-message {
+            display: none;
+            color: #f44336;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <div class="logout-card">
+            <div class="logout-icon">🔒</div>
+            <h1 class="logout-title">安全注销</h1>
+            <p class="logout-message">正在为您安全注销账户...</p>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在处理注销请求...</p>
+            </div>
+            
+            <div class="success-message" id="successMessage">
+                ✅ 已成功安全注销
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                ❌ 注销失败，请重试
+            </div>
+            
+            <div class="logout-buttons" id="buttons">
+                <a href="/" class="btn btn-primary">返回首页</a>
+                <a href="/login" class="btn btn-secondary">重新登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时自动执行注销
+        document.addEventListener('DOMContentLoaded', function() {
+            performLogout();
+        });
+
+        function performLogout() {
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const buttons = document.getElementById('buttons');
+
+            // 显示加载状态
+            loading.style.display = 'block';
+            buttons.style.display = 'none';
+
+            // 发送注销请求
+            fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载状态
+                loading.style.display = 'none';
+                
+                if (data.success) {
+                    // 显示成功消息
+                    successMessage.style.display = 'block';
+                    buttons.style.display = 'flex';
+                    
+                    // 3秒后自动跳转到首页
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 3000);
+                } else {
+                    // 显示错误消息
+                    errorMessage.textContent = data.message || '注销失败，请重试';
+                    errorMessage.style.display = 'block';
+                    buttons.style.display = 'flex';
+                }
+            })
+            .catch(error => {
+                console.error('注销请求失败:', error);
+                loading.style.display = 'none';
+                errorMessage.textContent = '网络错误，请检查连接后重试';
+                errorMessage.style.display = 'block';
+                buttons.style.display = 'flex';
+            });
+        }
+
+        // 检查用户登录状态
+        function checkAuthStatus() {
+            fetch('/api/auth/check', {
+                method: 'GET',
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.authenticated) {
+                    // 如果用户未登录，直接显示成功消息
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('buttons').style.display = 'flex';
+                }
+            })
+            .catch(error => {
+                console.error('检查登录状态失败:', error);
+            });
+        }
+
+        // 页面加载时也检查登录状态
+        checkAuthStatus();
+    </script>
+</body>
+</html> 

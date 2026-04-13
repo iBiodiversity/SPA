@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI对话评测系统 - SPA 智能保育专家</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/logout.css">
+    <style>
+        /* 覆盖全局样式，允许页面滚动 */
+        html, body {
+            height: auto !important;
+            overflow: auto !important;
+            min-height: 100vh;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .assess-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: calc(100vh - 40px);
+        }
+
+        .assess-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .assess-header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        /* 工具栏样式 */
+        .toolbar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .toolbar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .toolbar-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .toolbar-search {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .toolbar-search input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .toolbar-search input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        /* dialogs 面板 */
+        .dialogs-panel {
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 250px);
+        }
+
+        .question-list {
+            flex: 1;
+            border-right: 2px solid #f0f0f0;
+            padding-right: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-list-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .dialog-detail {
+            flex: 3;
+            overflow-y: auto;
+            padding-left: 20px;
+        }
+
+        /* 问题列表项 */
+        .question-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .question-item:hover {
+            background: #f0f0f0;
+            border-color: #667eea;
+        }
+
+        .question-item.selected {
+            background: #e8f0fe;
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .question-text {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 对话详情 */
+        .dialog-content {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .dialog-message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .ai-message {
+            background: #f1f8e9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .message-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .message-content {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        .sql-query {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .dialog-info {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px;
+            border-top: 1px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            padding: 6px 12px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* 评测区域样式 */
+        .evaluation-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .dialog-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 15px 0;
+            line-height: 1.4;
+        }
+
+        .meta-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .result-status {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .analysis-editor {
+            margin-bottom: 15px;
+        }
+
+        .analysis-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .analysis-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .evaluation-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .evaluation-actions .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .evaluation-actions .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .evaluation-actions .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .evaluation-actions .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .evaluation-actions .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        }
+
+        .dialog-details {
+            margin-top: 20px;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* 返回链接 */
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="assess-container">
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> 返回主页
+        </a>
+
+        <div class="assess-header">
+            <h1><i class="fas fa-chart-line"></i> AI对话评测系统</h1>
+            <p>评测和管理AI对话历史记录</p>
+        </div>
+
+        <!-- 工具栏 -->
+        <div class="toolbar">
+            <button class="toolbar-btn active" onclick="switchPanel('dialogs')">
+                <i class="fas fa-comments"></i> 全部会话
+            </button>
+            <button class="toolbar-btn" onclick="switchPanel('dataset')">
+                测评集
+            </button>
+            <button class="toolbar-btn" onclick="switchPanel('evaluation')">
+                <i class="fas fa-clipboard-check"></i> 模型测评
+            </button>
+            <div class="toolbar-search">
+                <input type="text" id="searchInput" placeholder="搜索对话（关键词、用户、会话ID）" onkeyup="handleSearch(event)">
+            </div>
+        </div>
+
+        <!-- dialogs 面板 -->
+        <div id="dialogsPanel" class="main-content active">
+            <!-- 统计信息 -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">总对话数</div>
+                    <div class="stat-value" id="statTotalDialogs">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">SQL成功率</div>
+                    <div class="stat-value" id="statSqlSuccess">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">用户反馈有效率</div>
+                    <div class="stat-value" id="statFeedbackValid">-</div>
+                </div>
+            </div>
+
+            <!-- 左右分屏 -->
+            <div class="dialogs-panel">
+                <!-- 左侧：问题列表 -->
+                <div class="question-list">
+                    <div class="question-list-content" id="questionList">
+                        <div class="loading">加载中</div>
+                    </div>
+                    <!-- 分页 -->
+                    <div class="pagination" id="pagination">
+                        <button onclick="prevPage()" id="prevBtn" disabled>上一页</button>
+                        <span class="page-info" id="pageInfo">第 1 页</span>
+                        <button onclick="nextPage()" id="nextBtn">下一页</button>
+                    </div>
+                </div>
+
+                <!-- 右侧：对话详情 -->
+                <div class="dialog-detail" id="dialogDetail">
+                    <div class="empty-state">
+                        <i class="fas fa-comment-dots"></i>
+                        <p>请从左侧选择一个对话查看详情</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- dataset 面板（占位） -->
+        <div id="datasetPanel" class="main-content">
+            <div class="empty-state">
+                <i class="fas fa-database"></i>
+                <p>测评集功能开发中...</p>
+            </div>
+        </div>
+
+        <!-- evaluation 面板（占位） -->
+        <div id="evaluationPanel" class="main-content">
+            <div class="empty-state">
+                <i class="fas fa-clipboard-check"></i>
+                <p>模型测评功能开发中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG图标库 -->
+    <script src="js/svg-icons.js"></script>
+    <script>
+        // 全局变量
+        let currentPage = 1;
+        let pageSize = 20;
+        let totalPages = 1;
+        let currentDialogId = null;
+        let dialogsCache = [];
+        let searchMode = false;
+
+        // 页面加载时检查权限并初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+
+                if (!data.success || !data.authenticated || !data.user ||
+                    (data.user.role !== 'root' && data.user.role !== 'admin')) {
+                    alert('权限不足：AI对话评测系统仅限管理员访问');
+                    window.location.href = '/';
+                    return;
+                }
+
+                // 加载数据
+                loadStatistics();
+                loadDialogs();
+
+            } catch (error) {
+                console.error('权限检查失败:', error);
+                alert('权限检查失败，请重新登录');
+                window.location.href = '/login.html';
+            }
+        });
+
+        // 切换面板
+        function switchPanel(panelName) {
+            // 更新按钮状态
+            document.querySelectorAll('.toolbar-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.toolbar-btn').classList.add('active');
+
+            // 切换面板显示
+            document.querySelectorAll('.main-content').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            if (panelName === 'dialogs') {
+                document.getElementById('dialogsPanel').classList.add('active');
+            } else if (panelName === 'dataset') {
+                document.getElementById('datasetPanel').classList.add('active');
+            } else if (panelName === 'evaluation') {
+                document.getElementById('evaluationPanel').classList.add('active');
+            }
+        }
+
+        // 加载统计信息
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/assess/statistics');
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.statistics;
+                    document.getElementById('statTotalDialogs').textContent = stats.total_dialogs;
+                    document.getElementById('statSqlSuccess').textContent = stats.sql_stats.success_rate + '%';
+                    document.getElementById('statFeedbackValid').textContent = stats.feedback_stats.valid_rate + '%';
+                }
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+            }
+        }
+
+        // 加载对话列表
+        async function loadDialogs() {
+            try {
+                const questionList = document.getElementById('questionList');
+                questionList.innerHTML = '<div class="loading">加载中</div>';
+
+                const url = searchMode
+                    ? `/api/assess/dialogs/search?keyword=${encodeURIComponent(document.getElementById('searchInput').value)}&page=${currentPage}&page_size=${pageSize}`
+                    : `/api/assess/dialogs?page=${currentPage}&page_size=${pageSize}`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    dialogsCache = data.dialogs;
+                    totalPages = data.pagination.total_pages;
+
+                    renderQuestionList(data.dialogs);
+                    updatePagination();
+                } else {
+                    questionList.innerHTML = `<div class="empty-state"><p>加载失败: ${data.message}</p></div>`;
+                }
+            } catch (error) {
+                console.error('加载对话列表失败:', error);
+                document.getElementById('questionList').innerHTML = '<div class="empty-state"><p>加载失败</p></div>';
+            }
+        }
+
+        // 渲染问题列表
+        function renderQuestionList(dialogs) {
+            const questionList = document.getElementById('questionList');
+
+            if (!dialogs || dialogs.length === 0) {
+                questionList.innerHTML = '<div class="empty-state"><p>暂无对话记录</p></div>';
+                return;
+            }
+
+            questionList.innerHTML = dialogs.map(dialog => `
+                <div class="question-item ${dialog.id === currentDialogId ? 'selected' : ''}"
+                     onclick="selectDialog(${dialog.id})">
+                    <div class="question-text">${escapeHtml(dialog.user_message)}</div>
+                    <div class="question-meta">
+                        <span><i class="fas fa-user"></i> ${escapeHtml(dialog.user_id || '未知用户')}</span>
+                        <span><i class="fas fa-clock"></i> ${formatDate(dialog.created_at)}</span>
+                    </div>
+                    <div class="question-meta">
+                        <span><i class="fas fa-robot"></i> ${escapeHtml(dialog.agent_name || '未知')}</span>
+                        <span><i class="fas fa-database"></i> ${dialog.sql_query ? '有SQL' : '无SQL'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 选择对话
+        async function selectDialog(dialogId) {
+            currentDialogId = dialogId;
+
+            // 更新选中状态
+            document.querySelectorAll('.question-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.closest('.question-item').classList.add('selected');
+
+            // 加载详情
+            try {
+                const response = await fetch(`/api/assess/dialog/${dialogId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    renderDialogDetail(data.dialog);
+                } else {
+                    document.getElementById('dialogDetail').innerHTML =
+                        `<div class="empty-state"><p>加载失败: ${data.message}</p></div>`;
+                }
+            } catch (error) {
+                console.error('加载对话详情失败:', error);
+            }
+        }
+
+        // 渲染对话详情
+        function renderDialogDetail(dialog) {
+            const detailPanel = document.getElementById('dialogDetail');
+
+            let aiResponseText = '';
+            if (typeof dialog.ai_response === 'object') {
+                aiResponseText = JSON.stringify(dialog.ai_response, null, 2);
+            } else {
+                aiResponseText = dialog.ai_response || '无响应';
+            }
+
+            detailPanel.innerHTML = `
+                <!-- 评测区域 -->
+                <div class="evaluation-section">
+                    <!-- 第一行：用户问题作为标题 -->
+                    <h2 class="dialog-title">${escapeHtml(dialog.user_message)}</h2>
+
+                    <!-- 第二行：用户信息 -->
+                    <div class="meta-info">
+                        <span class="meta-item">
+                            <i class="fas fa-user"></i> ${escapeHtml(dialog.user_id || '未知用户')}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i> ${formatDate(dialog.created_at)}
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-robot"></i> ${escapeHtml(dialog.agent_name || '未知')} (${escapeHtml(dialog.agent_id || '-')})
+                        </span>
+                    </div>
+
+                    <!-- 第三行：结果状态 -->
+                    <div class="result-status">
+                        <span class="status-item">
+                            SQL执行: ${dialog.sql_success === 'Yes' ? '<span style="color: green;">✅ 成功</span>' : (dialog.sql_query ? '<span style="color: red;">❌ 失败</span>' : '<span style="color: gray;">-</span>')}
+                        </span>
+                        <span class="status-item">
+                            结果有效性: ${dialog.result_valid === 'True' ? '<span style="color: green;">✅ 有效</span>' : (dialog.result_valid === 'False' ? '<span style="color: red;">❌ 无效</span>' : '<span style="color: gray;">-</span>')}
+                        </span>
+                        ${dialog.user_feedback ? `
+                            <span class="status-item">
+                                用户反馈: ${escapeHtml(dialog.user_feedback)}
+                            </span>
+                        ` : ''}
+                    </div>
+
+                    <!-- 第四行：技术分析编辑框 -->
+                    <div class="analysis-editor">
+                        <textarea id="analysisText" class="analysis-textarea" placeholder="请填写会话的技术分析">${dialog.analysis || ''}</textarea>
+                    </div>
+
+                    <!-- 第五行：操作按钮 -->
+                    <div class="evaluation-actions">
+                        <button class="btn btn-primary" onclick="saveEvaluation(${dialog.id})">
+                            <i class="fas fa-save"></i> 保存评测
+                        </button>
+                        <button class="btn btn-secondary" onclick="discardEvaluation(${dialog.id})">
+                            <i class="fas fa-trash"></i> 丢弃
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 详细内容展示 -->
+                <div class="dialog-details">
+                    <div class="dialog-content">
+                        <div class="dialog-message user-message">
+                            <div class="message-label"><i class="fas fa-user"></i> 用户问题</div>
+                            <div class="message-content">${escapeHtml(dialog.user_message)}</div>
+                        </div>
+
+                        ${dialog.sql_query ? `
+                            <div class="sql-query">
+                                <strong>SQL查询:</strong><br>
+                                ${escapeHtml(dialog.sql_query)}
+                            </div>
+                        ` : ''}
+
+                        <div class="dialog-message ai-message">
+                            <div class="message-label"><i class="fas fa-robot"></i> AI响应</div>
+                            <div class="message-content">${escapeHtml(aiResponseText)}</div>
+                        </div>
+
+                        ${dialog.user_feedback ? `
+                            <div class="dialog-message">
+                                <div class="message-label"><i class="fas fa-comment"></i> 用户反馈</div>
+                                <div class="message-content">${escapeHtml(dialog.user_feedback)}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 更新分页
+        function updatePagination() {
+            document.getElementById('pageInfo').textContent = `第 ${currentPage} / ${totalPages} 页`;
+            document.getElementById('prevBtn').disabled = currentPage <= 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+        }
+
+        // 上一页
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadDialogs();
+            }
+        }
+
+        // 下一页
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadDialogs();
+            }
+        }
+
+        // 搜索处理
+        let searchTimeout;
+        function handleSearch(event) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const keyword = event.target.value.trim();
+                searchMode = keyword.length > 0;
+                currentPage = 1;
+                loadDialogs();
+            }, 500); // 500ms 防抖
+        }
+
+        // 工具函数：日期格式化
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 工具函数：HTML转义
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 保存评测
+        async function saveEvaluation(dialogId) {
+            const analysisText = document.getElementById('analysisText').value;
+
+            try {
+                const response = await fetch(`/api/assess/dialog/${dialogId}/evaluate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        analysis: analysisText,
+                        selected: 'Yes'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 静默刷新详情，不显示提示框
+                    const detailResponse = await fetch(`/api/assess/dialog/${dialogId}`);
+                    const detailData = await detailResponse.json();
+                    if (detailData.success) {
+                        renderDialogDetail(detailData.dialog);
+                    }
+                } else {
+                    alert('保存失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('保存评测失败:', error);
+                alert('保存失败');
+            }
+        }
+
+        // 丢弃评测
+        async function discardEvaluation(dialogId) {
+            if (!confirm('确定要丢弃这条对话吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/assess/dialog/${dialogId}/evaluate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        analysis: '',
+                        selected: 'No'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('已标记为丢弃');
+                    // 刷新详情
+                    const detailResponse = await fetch(`/api/assess/dialog/${dialogId}`);
+                    const detailData = await detailResponse.json();
+                    if (detailData.success) {
+                        renderDialogDetail(detailData.dialog);
+                    }
+                } else {
+                    alert('操作失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error('丢弃失败:', error);
+                alert('操作失败');
+            }
+        }
+    </script>
+</body>
+</html>
